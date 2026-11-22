@@ -23,20 +23,9 @@ LOCK_WAIT=43200
 # Warn when the backup drive has less than this much free space (percent).
 MIN_FREE_PCT="${BORG_MIN_FREE_PCT:-10}"
 
-# What to back up, relative to $SOURCE_ROOT. Anything in media/ not listed here
-# is NOT backed up.
-INCLUDES=(
-    media/backups
-    media/ben-dashcam
-    media/diaspora
-    media/Family
-    media/Music
-    media/mypol.pp
-    media/mypol.te
-    media/tapoutxt
-    media/trail-cam
-    media/Video
-)
+# What to back up, relative to $SOURCE_ROOT. Shared with borg-hetzner-backup.sh.
+source "$(dirname "$(readlink -f "$0")")/borg-media-includes.sh"
+INCLUDES=("${MEDIA_INCLUDES[@]}")
 
 # Top-level entries in media/ that are deliberately left out. Kept outside the
 # repo, one name per line (e.g. "lost+found"). Used only to stay quiet about them
