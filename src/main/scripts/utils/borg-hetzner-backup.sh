@@ -97,6 +97,34 @@ backup_home() {
         "${HOME#/}"
 }
 
+# The timer is Persistent, so a missed run fires right after boot, often before
+# the network is up. User units can't usefully order after network-online.target,
+# so wait here until the storage box hostname resolves.
+DNS_WAIT=600
+wait_for_dns() {
+    local host
+    host=$(ssh -G storagebox 2>/dev/null | awk '$1 == "hostname" { print $2 }')
+    [ -n "$host" ] || return 0
+    local waited=0
+    until getent hosts "$host" >/dev/null; do
+        if [ $waited -ge $DNS_WAIT ]; then
+            echo "Could not resolve $host after ${DNS_WAIT}s. Giving up." >&2
+            return 1
+        fi
+        sleep 10
+        waited=$((waited + 10))
+    done
+    [ $waited -gt 0 ] && echo "Resolved $host after ${waited}s."
+    return 0
+}
+
+if [ "$WHAT" != "media" ] && [ "$WHAT" != "home" ] && [ "$WHAT" != "all" ]; then
+    echo "Usage: $0 [media|home|all]" >&2
+    exit 2
+fi
+
+wait_for_dns || exit 2
+
 case "$WHAT" in
     media) backup_media ;;
     home)  backup_home ;;
