@@ -53,8 +53,10 @@ game_states() {
         -o ControlMaster=no -o ControlPath=none -o LogLevel=ERROR \
         "$PFSENSE" 2>/dev/null) || return 1
     # Lines look like: all udp 68.x.x.x:4512 (192.168.2.50:4512) -> 3.x.x.x:9017  MULTIPLE:MULTIPLE
+    # grep -c exits 1 when it counts 0; that's still a successful read.
     printf '%s\n' "$out" | grep -E '^all udp ' \
         | grep -cE -- "-> [0-9.]+:($GAME_PORTS)[[:space:]]"
+    return 0
 }
 
 paused=0
